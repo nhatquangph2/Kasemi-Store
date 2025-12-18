@@ -1,126 +1,122 @@
-import { Layout } from "@/components/layout";
-import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "wouter";
-import { CheckCircle2, Copy, ShoppingBag } from "lucide-react";
-import { ContactButtons } from "@/components/contact-buttons";
-import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
-import { useCart } from "@/components/cart-provider";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, Copy, Home, ShoppingBag } from "lucide-react";
+import { useContactSettings } from "@/lib/api";
 
 export default function Success() {
-  const { toast } = useToast();
-  // Using location state to get last order details would be ideal, 
-  // but for this mock we'll use local state to simulate "just placed" order
-  // In a real app, you'd fetch order details by ID
-  const [orderId, setOrderId] = useState("");
-  const [mockItems, setMockItems] = useState<any[]>([]);
-  const [mockTotal, setMockTotal] = useState(0);
+  const [order, setOrder] = useState<any>(null);
+  const { data: settings } = useContactSettings(); // Lấy thông tin NH từ Admin
 
   useEffect(() => {
-    const randomId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-    setOrderId(randomId);
-    
-    // Simulate retrieving the last order
-    const stored = localStorage.getItem('kasemi_last_order');
-    if (stored) {
-       try {
-         const data = JSON.parse(stored);
-         setMockItems(data.items || []);
-         setMockTotal(data.total || 0);
-       } catch (e) {}
+    const savedOrder = localStorage.getItem('kasemi_last_order');
+    if (savedOrder) {
+      setOrder(JSON.parse(savedOrder));
     }
   }, []);
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(orderId);
-    toast({
-      title: "Copied!",
-      description: "Order ID copied to clipboard",
-    });
-  };
+  if (!order) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center space-y-4">
+        <h1 className="text-2xl font-bold">Không tìm thấy đơn hàng</h1>
+        <Link href="/"><Button>Về trang chủ</Button></Link>
+      </div>
+    );
+  }
+
+  // Tạo link VietQR động
+  const bankBin = settings?.bankBin || "";
+  const bankAccount = settings?.bankAccount || "";
+  const bankName = settings?.bankName || "";
+
+  // Chỉ hiện QR nếu Admin đã cấu hình số tài khoản
+  const showQr = bankBin && bankAccount;
+  const qrUrl = `https://img.vietqr.io/image/${bankBin}-${bankAccount}-compact2.jpg?amount=${order.total}&addInfo=${order.publicOrderCode}&accountName=${encodeURIComponent(bankName)}`;
 
   return (
-    <Layout>
-      <div className="min-h-[70vh] flex items-center justify-center py-12">
-        <div className="max-w-3xl w-full px-4 animate-in zoom-in-95 duration-500">
-          
-          <div className="text-center mb-10">
-            <div className="h-20 w-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="h-10 w-10" />
-            </div>
-            <h1 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-foreground">Đặt hàng thành công!</h1>
-            <p className="text-muted-foreground text-lg max-w-lg mx-auto">
-              Cảm ơn bạn đã mua sắm tại Kasemi. Đơn hàng của bạn đã được tiếp nhận và đang xử lý.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-            {/* Order Info */}
-            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col justify-center">
-              <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium mb-3 text-center">Mã đơn hàng của bạn</p>
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <span className="font-heading text-3xl font-bold text-primary tracking-tight">{orderId}</span>
-                <Button variant="ghost" size="icon" onClick={copyToClipboard} className="h-8 w-8 text-muted-foreground hover:text-foreground">
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground text-center mb-6">Vui lòng lưu lại mã đơn hàng để tra cứu khi cần thiết.</p>
-              
-              <div className="bg-secondary/30 rounded-xl p-4 text-center mt-auto">
-                <p className="font-medium text-sm mb-3 text-foreground">Cần hỗ trợ đơn hàng ngay?</p>
-                <div className="flex justify-center">
-                  <ContactButtons showLabels={false} className="w-full" />
-                </div>
-              </div>
-            </div>
-
-            {/* Order Summary (Mock) */}
-            <div className="bg-secondary/10 border border-border/50 rounded-2xl p-6">
-              <h3 className="font-heading text-lg font-bold mb-4 flex items-center gap-2">
-                <ShoppingBag className="h-4 w-4" /> Tóm tắt đơn hàng
-              </h3>
-              
-              {mockItems.length > 0 ? (
-                <div className="space-y-3 mb-4 max-h-[200px] overflow-y-auto pr-2">
-                  {mockItems.map((item: any, idx: number) => (
-                    <div key={idx} className="flex justify-between items-start text-sm">
-                      <div className="flex-1">
-                        <span className="font-medium">{item.name}</span>
-                        <div className="text-xs text-muted-foreground">x{item.quantity}</div>
-                      </div>
-                      <div className="font-medium">
-                        {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price * item.quantity)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-sm text-muted-foreground italic mb-4">Chi tiết đơn hàng đang được cập nhật...</div>
-              )}
-              
-              <div className="border-t border-border pt-3 mt-auto">
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Tổng cộng</span>
-                  <span className="text-primary">
-                    {mockTotal > 0 
-                      ? new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(mockTotal)
-                      : "..."}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-             <Link href="/">
-               <Button variant="outline" size="lg" className="rounded-full w-full sm:w-auto h-12">Trở về trang chủ</Button>
-             </Link>
-             <Link href="/shop">
-               <Button size="lg" className="rounded-full w-full sm:w-auto h-12">Tiếp tục mua sắm</Button>
-             </Link>
-          </div>
+    <div className="container mx-auto px-4 py-12 max-w-2xl animate-in fade-in duration-500">
+      <div className="text-center mb-10">
+        <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6 shadow-sm">
+          <CheckCircle2 className="w-10 h-10 text-green-600" />
         </div>
+        <h1 className="text-3xl font-heading font-bold text-primary mb-2">Đặt hàng thành công!</h1>
+        <p className="text-muted-foreground">Mã đơn hàng: <span className="font-bold text-foreground px-2 py-1 bg-secondary rounded-md">{order.publicOrderCode}</span></p>
       </div>
-    </Layout>
+
+      <div className="bg-card border rounded-3xl p-6 shadow-sm overflow-hidden">
+        {order.paymentMethod === "Bank Transfer" ? (
+          <div className="space-y-8">
+            {showQr ? (
+              <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 text-center">
+                <h3 className="font-bold text-blue-900 text-lg mb-1">Thanh toán ngay bằng QR</h3>
+                <p className="text-sm text-blue-600 mb-6">Mở App Ngân hàng hoặc Momo để quét</p>
+
+                <div className="mx-auto w-64 bg-white p-3 rounded-xl shadow-sm border mb-4">
+                   <img src={qrUrl} alt="VietQR Payment" className="w-full h-auto object-contain rounded-lg" />
+                </div>
+                <p className="text-xs text-blue-400 font-medium">Hệ thống sẽ xử lý đơn hàng sau khi nhận thanh toán</p>
+              </div>
+            ) : (
+              <div className="text-center p-4 bg-yellow-50 text-yellow-800 rounded-xl">
+                Vui lòng liên hệ Admin để nhận thông tin chuyển khoản.
+              </div>
+            )}
+
+            <div className="space-y-4 pt-4 border-t border-dashed">
+              <p className="font-medium text-center">Chi tiết chuyển khoản thủ công</p>
+              <div className="bg-secondary/30 rounded-xl p-4 text-sm space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Ngân hàng</span>
+                  <span className="font-medium">{bankBin}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">Số tài khoản</span>
+                  <div className="flex items-center gap-2 font-medium">
+                    {bankAccount}
+                    <Copy className="w-3.5 h-3.5 cursor-pointer hover:text-primary transition-colors" onClick={() => {
+                      navigator.clipboard.writeText(bankAccount);
+                      // Có thể thêm toast thông báo đã copy
+                    }}/>
+                  </div>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Chủ tài khoản</span>
+                  <span className="font-medium">{bankName}</span>
+                </div>
+                <div className="flex justify-between items-center pt-2 border-t border-dashed border-secondary-foreground/20">
+                  <span className="text-muted-foreground">Nội dung CK</span>
+                  <div className="flex items-center gap-2 font-bold text-primary">
+                    {order.publicOrderCode}
+                    <Copy className="w-3.5 h-3.5 cursor-pointer hover:text-primary transition-colors" onClick={() => navigator.clipboard.writeText(order.publicOrderCode)}/>
+                  </div>
+                </div>
+                 <div className="flex justify-between text-lg font-bold pt-1">
+                  <span>Số tiền</span>
+                  <span className="text-primary">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.total)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-center space-y-4 py-8">
+            <p className="text-lg text-muted-foreground">Cảm ơn bạn đã ủng hộ Kasemi Store.</p>
+            <p className="font-medium">Chúng tôi sẽ sớm liên hệ để xác nhận đơn hàng (COD).</p>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-8 flex gap-4 justify-center">
+        <Link href="/">
+          <Button variant="outline" className="rounded-full pl-4 pr-6 gap-2">
+            <Home className="w-4 h-4" /> Về trang chủ
+          </Button>
+        </Link>
+        <Link href="/shop">
+          <Button className="rounded-full pl-4 pr-6 gap-2">
+            <ShoppingBag className="w-4 h-4" /> Mua thêm
+          </Button>
+        </Link>
+      </div>
+    </div>
   );
 }

@@ -139,8 +139,8 @@ export default function Checkout() {
                   <div className={`flex items-center space-x-2 border rounded-xl p-4 cursor-pointer transition-colors ${form.watch("paymentMethod") === "banking" ? "border-primary bg-primary/5" : "border-border"}`}>
                     <RadioGroupItem value="banking" id="banking" />
                     <div className="flex-1 cursor-pointer">
-                      <Label htmlFor="banking" className="font-medium cursor-pointer">Bank Transfer</Label>
-                      <p className="text-xs text-muted-foreground mt-1">Transfer details will be shown after order placement.</p>
+                      <Label htmlFor="banking" className="font-medium cursor-pointer">Chuyển khoản / Quét mã QR</Label>
+                      <p className="text-xs text-muted-foreground mt-1">Hỗ trợ VietQR, Momo, App Ngân hàng (Tự động nhập số tiền).</p>
                     </div>
                   </div>
                 </RadioGroup>

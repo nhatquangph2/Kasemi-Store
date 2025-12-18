@@ -43,6 +43,9 @@ export const contactSettings = pgTable("contact_settings", {
   zaloLink: text("zalo_link"),
   zaloPhone: text("zalo_phone"),
   telegramLink: text("telegram_link"),
+  bankBin: text("bank_bin"),
+  bankAccount: text("bank_account"),
+  bankName: text("bank_name"),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 

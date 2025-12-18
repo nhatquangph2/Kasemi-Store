@@ -13,14 +13,20 @@ export function SettingsManager() {
   
   const [formData, setFormData] = useState({
     zaloLink: "",
-    telegramLink: ""
+    telegramLink: "",
+    bankBin: "",
+    bankAccount: "",
+    bankName: ""
   });
 
   useEffect(() => {
     if (settings) {
       setFormData({
         zaloLink: settings.zaloLink || "",
-        telegramLink: settings.telegramLink || ""
+        telegramLink: settings.telegramLink || "",
+        bankBin: settings.bankBin || "",
+        bankAccount: settings.bankAccount || "",
+        bankName: settings.bankName || ""
       });
     }
   }, [settings]);
@@ -100,7 +106,58 @@ export function SettingsManager() {
           </form>
         </CardContent>
       </Card>
-      
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Thông tin Ngân hàng (VietQR)</CardTitle>
+          <CardDescription>
+            Cấu hình thông tin tài khoản ngân hàng để hiển thị mã QR thanh toán tự động cho khách hàng.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSave} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="bankBin">Mã Ngân hàng (Bank BIN)</Label>
+              <Input
+                id="bankBin"
+                placeholder="970415 (VietinBank), 970422 (MB Bank), ..."
+                value={formData.bankBin}
+                onChange={(e) => setFormData({...formData, bankBin: e.target.value})}
+              />
+              <p className="text-xs text-muted-foreground">Ví dụ: 970415 cho VietinBank, 970422 cho MBBank</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="bankAccount">Số tài khoản</Label>
+              <Input
+                id="bankAccount"
+                placeholder="0123456789"
+                value={formData.bankAccount}
+                onChange={(e) => setFormData({...formData, bankAccount: e.target.value})}
+              />
+              <p className="text-xs text-muted-foreground">Nhập số tài khoản ngân hàng của bạn</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="bankName">Tên chủ tài khoản</Label>
+              <Input
+                id="bankName"
+                placeholder="NGUYEN VAN A"
+                value={formData.bankName}
+                onChange={(e) => setFormData({...formData, bankName: e.target.value})}
+              />
+              <p className="text-xs text-muted-foreground">Tên chủ tài khoản (viết hoa, không dấu)</p>
+            </div>
+
+            <div className="pt-4">
+              <Button type="submit" disabled={updateSettings.isPending}>
+                {updateSettings.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
       <div className="bg-secondary/30 p-4 rounded-xl text-sm text-muted-foreground">
         <p><strong>Note:</strong> Changes will be immediately reflected on the storefront. Make sure your links are publicly accessible so customers can reach you.</p>
       </div>
