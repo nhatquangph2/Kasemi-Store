@@ -3,11 +3,34 @@ import { Button } from "@/components/ui/button";
 import { products } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { Link } from "wouter";
-import { ArrowRight, Leaf, Heart, Package } from "lucide-react";
+import { ArrowRight, Leaf, Heart, Package, Star, Quote } from "lucide-react";
 import heroImg from "@assets/generated_images/minimalist_hero_banner_with_souvenirs.png";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   const featuredProducts = products.filter(p => p.new).slice(0, 4);
+
+  const testimonials = [
+    {
+      name: "Mai Anh",
+      role: "Verified Customer",
+      content: "I'm in love with the ceramic mug I bought! It's even more beautiful in person. The packaging was so thoughtful and eco-friendly.",
+      rating: 5
+    },
+    {
+      name: "Tuan Minh",
+      role: "Verified Customer",
+      content: "Great quality products and fast shipping. The minimalist design fits perfectly with my home decor. Will definitely order again!",
+      rating: 5
+    },
+    {
+      name: "Lan Huong",
+      role: "Verified Customer",
+      content: "The scented candle smells amazing and lasts so long. Customer service was super helpful when I had a question about my order.",
+      rating: 4
+    }
+  ];
 
   return (
     <Layout>
@@ -86,6 +109,51 @@ export default function Home() {
           {featuredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
+        </div>
+      </section>
+
+      {/* Customer Feedback Section */}
+      <section className="py-24 bg-secondary/10">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">Góc Feedback Khách</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Những chia sẻ yêu thương từ khách hàng đã trải nghiệm sản phẩm tại Kasemi Store.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, idx) => (
+              <Card key={idx} className="border-border/50 bg-background/50 backdrop-blur-sm">
+                <CardContent className="p-8 pt-10 relative">
+                  <div className="absolute top-6 left-8 text-primary/20">
+                    <Quote className="h-8 w-8" />
+                  </div>
+                  <div className="mb-6 relative z-10">
+                    <div className="flex gap-1 mb-4 text-yellow-400">
+                      {[...Array(testimonial.rating)].map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="text-foreground/80 italic leading-relaxed">
+                      "{testimonial.content}"
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4 border-t border-border pt-4">
+                    <Avatar>
+                      <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
+                        {testimonial.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-bold text-sm">{testimonial.name}</h4>
+                      <p className="text-xs text-muted-foreground">{testimonial.role}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 

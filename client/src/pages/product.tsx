@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import { ContactButtons } from "@/components/contact-buttons";
+import { ProductCard } from "@/components/product-card";
 
 export default function ProductPage() {
   const [match, params] = useRoute("/product/:id");
@@ -18,10 +19,17 @@ export default function ProductPage() {
   const product = products.find(p => p.id === parseInt(params.id));
   if (!product) return <NotFound />;
 
+  // Suggest products: simple logic to show other products (random or same category)
+  // Filtering out current product and limiting to 4
+  const suggestedProducts = products
+    .filter(p => p.id !== product.id)
+    .sort(() => 0.5 - Math.random()) // Shuffle
+    .slice(0, 4);
+
   return (
     <Layout>
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 mb-20">
           {/* Image */}
           <div className="bg-secondary/20 rounded-3xl overflow-hidden aspect-square">
              <img 
@@ -86,6 +94,20 @@ export default function ProductPage() {
               <p>• Secure payment via Bank Transfer or COD</p>
               <p>• 7-day return policy if damaged</p>
             </div>
+          </div>
+        </div>
+
+        {/* Suggested Products (Combo/Gợi ý) */}
+        <div className="border-t border-border pt-16">
+          <div className="mb-10">
+            <h2 className="font-heading text-3xl font-bold mb-2">Gợi ý cho bạn</h2>
+            <p className="text-muted-foreground">Có thể bạn sẽ thích những món này.</p>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {suggestedProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
           </div>
         </div>
       </div>
