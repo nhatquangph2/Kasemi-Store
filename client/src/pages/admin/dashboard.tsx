@@ -8,13 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
 
-// Mock env password for this prototype
+// Mock env passcode for this prototype
 // In a real app, this would be validated on the server or come from import.meta.env
-const ADMIN_PASSWORD = "admin"; 
+const ADMIN_PASSCODE = "admin"; 
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [password, setPassword] = useState("");
+  const [passcode, setPasscode] = useState("");
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'settings'>('products');
 
@@ -28,7 +28,7 @@ export default function AdminDashboard() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
+    if (passcode === ADMIN_PASSCODE) {
       setIsAuthenticated(true);
       sessionStorage.setItem("kasemi_admin_auth", "true");
       setError("");
@@ -47,7 +47,7 @@ export default function AdminDashboard() {
             </div>
             <div>
               <CardTitle className="text-2xl font-heading font-bold">Kasemi Admin</CardTitle>
-              <CardDescription>Vui lòng nhập mật khẩu quản lý để tiếp tục</CardDescription>
+              <CardDescription>Vui lòng nhập passcode để tiếp tục</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
@@ -55,10 +55,10 @@ export default function AdminDashboard() {
               <div className="space-y-2">
                 <Input 
                   type="password" 
-                  placeholder="Nhập mật khẩu..." 
-                  value={password}
+                  placeholder="Nhập passcode..." 
+                  value={passcode}
                   onChange={(e) => {
-                    setPassword(e.target.value);
+                    setPasscode(e.target.value);
                     setError("");
                   }}
                   className="text-center text-lg h-12"
@@ -67,11 +67,11 @@ export default function AdminDashboard() {
                 {error && <p className="text-destructive text-sm text-center font-medium">{error}</p>}
               </div>
               <Button type="submit" className="w-full h-11 text-base rounded-full" size="lg">
-                Đăng nhập
+                Tiếp tục
               </Button>
             </form>
             <div className="mt-6 text-center text-xs text-muted-foreground">
-              <p>Password mặc định: <strong>admin</strong></p>
+              <p>Passcode mặc định: <strong>admin</strong></p>
             </div>
           </CardContent>
         </Card>
