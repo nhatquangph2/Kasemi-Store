@@ -95,13 +95,7 @@ export default function ProductPage() {
                 <Button 
                   size="lg" 
                   className="flex-1 rounded-full text-base h-14"
-                  onClick={() => addToCart({
-                    id: product.id,
-                    name: product.name,
-                    price: Number(product.price),
-                    image: product.imageUrl,
-                    category: product.category
-                  }, qty)}
+                  onClick={() => addToCart(product, qty)}
                   disabled={!product.isActive || product.stock <= 0}
                 >
                   <ShoppingBag className="mr-2 h-5 w-5" /> 

@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Product } from "@/lib/data";
+import { Product } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart-provider";
 import { motion } from "framer-motion";
@@ -20,13 +20,15 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/product/${product.id}`}>
           <a className="block w-full h-full">
             <img 
-              src={product.image} 
+              src={product.imageUrl} 
               alt={product.name}
               className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
             />
           </a>
         </Link>
-        {product.new && (
+        {/* Assuming 'new' logic might be based on creation date or a flag not yet in schema, omitting for now or assuming false */}
+        {/* If needed, we can add 'isNew' to schema later. For now, let's skip or use a date check */}
+        {(new Date().getTime() - new Date(product.createdAt || 0).getTime()) < 7 * 24 * 60 * 60 * 1000 && (
           <span className="absolute top-3 left-3 bg-white/90 backdrop-blur text-primary text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
             New
           </span>
@@ -51,7 +53,7 @@ export function ProductCard({ product }: { product: Product }) {
           </a>
         </Link>
         <div className="text-sm font-medium text-foreground/80">
-          {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.price)}
+          {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(product.price))}
         </div>
       </div>
     </motion.div>

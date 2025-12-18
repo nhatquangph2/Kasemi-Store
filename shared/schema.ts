@@ -54,5 +54,7 @@ export const insertContactSettingsSchema = createInsertSchema(contactSettings).o
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Order = typeof orders.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type ContactSettings = typeof contactSettings.$inferSelect;
+export type InsertContactSettings = z.infer<typeof insertContactSettingsSchema>;

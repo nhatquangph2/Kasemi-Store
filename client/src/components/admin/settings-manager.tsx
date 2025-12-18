@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { initialShopSettings, ShopSettings } from "@/lib/data";
+import { useContactSettings, useUpdateContactSettings } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,22 +8,45 @@ import { useToast } from "@/hooks/use-toast";
 import { MessageCircle, Send } from "lucide-react";
 
 export function SettingsManager() {
-  // Use state to store settings locally (mock persistence)
-  const [settings, setSettings] = useState<ShopSettings>(() => {
-    const saved = localStorage.getItem('kasemi_shop_settings');
-    return saved ? JSON.parse(saved) : initialShopSettings;
+  const { data: settings, isLoading } = useContactSettings();
+  const updateSettings = useUpdateContactSettings();
+  
+  const [formData, setFormData] = useState({
+    zaloLink: "",
+    telegramLink: ""
   });
+
+  useEffect(() => {
+    if (settings) {
+      setFormData({
+        zaloLink: settings.zaloLink || "",
+        telegramLink: settings.telegramLink || ""
+      });
+    }
+  }, [settings]);
   
   const { toast } = useToast();
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem('kasemi_shop_settings', JSON.stringify(settings));
-    toast({
-      title: "Settings Saved",
-      description: "Contact information has been updated successfully.",
+    updateSettings.mutate(formData, {
+      onSuccess: () => {
+        toast({
+          title: "Settings Saved",
+          description: "Contact information has been updated successfully.",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Failed to update settings.",
+          variant: "destructive"
+        });
+      }
     });
   };
+
+  if (isLoading) return <div>Loading settings...</div>;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 max-w-2xl">
@@ -49,8 +72,8 @@ export function SettingsManager() {
               <Input 
                 id="zalo" 
                 placeholder="https://zalo.me/0901234567" 
-                value={settings.zaloLink}
-                onChange={(e) => setSettings({...settings, zaloLink: e.target.value})}
+                value={formData.zaloLink}
+                onChange={(e) => setFormData({...formData, zaloLink: e.target.value})}
               />
               <p className="text-xs text-muted-foreground">Example: https://zalo.me/your-phone-number</p>
             </div>
@@ -63,14 +86,16 @@ export function SettingsManager() {
               <Input 
                 id="telegram" 
                 placeholder="https://t.me/yourusername" 
-                value={settings.telegramLink}
-                onChange={(e) => setSettings({...settings, telegramLink: e.target.value})}
+                value={formData.telegramLink}
+                onChange={(e) => setFormData({...formData, telegramLink: e.target.value})}
               />
               <p className="text-xs text-muted-foreground">Example: https://t.me/yourusername</p>
             </div>
 
             <div className="pt-4">
-              <Button type="submit">Save Changes</Button>
+              <Button type="submit" disabled={updateSettings.isPending}>
+                {updateSettings.isPending ? "Saving..." : "Save Changes"}
+              </Button>
             </div>
           </form>
         </CardContent>

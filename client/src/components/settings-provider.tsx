@@ -1,36 +1,22 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { initialShopSettings, ShopSettings } from "@/lib/data";
+import React, { createContext, useContext } from "react";
+import { ContactSettings } from "@shared/schema";
+import { useContactSettings } from "@/lib/api";
 
-const SettingsContext = createContext<ShopSettings>(initialShopSettings);
+const defaultSettings: ContactSettings = {
+  id: 0,
+  zaloLink: "",
+  zaloPhone: "",
+  telegramLink: "",
+  updatedAt: new Date()
+};
+
+const SettingsContext = createContext<ContactSettings>(defaultSettings);
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<ShopSettings>(initialShopSettings);
-
-  // Poll for settings changes (mock real-time update from admin)
-  useEffect(() => {
-    const loadSettings = () => {
-      const saved = localStorage.getItem('kasemi_shop_settings');
-      if (saved) {
-        setSettings(JSON.parse(saved));
-      }
-    };
-    
-    loadSettings();
-    
-    // Add event listener for storage events (cross-tab sync)
-    window.addEventListener('storage', loadSettings);
-    
-    // Also poll every few seconds to catch local updates if in same tab but different component
-    const interval = setInterval(loadSettings, 2000);
-    
-    return () => {
-      window.removeEventListener('storage', loadSettings);
-      clearInterval(interval);
-    };
-  }, []);
+  const { data: settings } = useContactSettings();
 
   return (
-    <SettingsContext.Provider value={settings}>
+    <SettingsContext.Provider value={settings || defaultSettings}>
       {children}
     </SettingsContext.Provider>
   );

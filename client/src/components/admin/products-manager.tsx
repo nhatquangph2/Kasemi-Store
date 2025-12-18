@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { products as initialProducts, Product } from "@/lib/data";
+import { Product } from "@shared/schema";
+import { useAdminProducts, useCreateProduct, useUpdateProduct, useDeleteProduct } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,7 +11,11 @@ import { Plus, Pencil, Trash2, Search, Upload, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export function ProductsManager() {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const { data: products, isLoading } = useAdminProducts();
+  const createProduct = useCreateProduct();
+  const updateProduct = useUpdateProduct();
+  const deleteProduct = useDeleteProduct();
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -19,10 +24,10 @@ export function ProductsManager() {
   const { toast } = useToast();
 
   // Filter products
-  const filteredProducts = products.filter(p => 
+  const filteredProducts = products?.filter(p => 
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
     p.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ) || [];
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -60,47 +65,55 @@ export function ProductsManager() {
     
     // Use the preview image (base64 from file) or fallback to the URL input if provided, 
     // or keep existing image if editing
-    const imageToSave = previewImage || (formData.get('image_url') as string) || editingProduct?.image || "https://placehold.co/400";
+    const imageToSave = previewImage || (formData.get('image_url') as string) || editingProduct?.imageUrl || "https://placehold.co/400";
 
     const productData = {
       name: formData.get('name') as string,
-      price: Number(formData.get('price')),
+      price: formData.get('price') as string, // keep as string for decimal/numeric input handling
       category: formData.get('category') as string,
       stock: Number(formData.get('stock')),
       description: formData.get('description') as string,
-      image: imageToSave,
+      imageUrl: imageToSave,
+      isActive: true
     };
 
     if (editingProduct) {
       // Update
-      setProducts(products.map(p => p.id === editingProduct.id ? { ...p, ...productData } : p));
-      toast({ title: "Product Updated", description: `${productData.name} has been updated.` });
+      updateProduct.mutate({ id: editingProduct.id, ...productData }, {
+        onSuccess: () => {
+          toast({ title: "Product Updated", description: `${productData.name} has been updated.` });
+          setIsDialogOpen(false);
+          setEditingProduct(null);
+          setPreviewImage(null);
+        },
+        onError: () => toast({ title: "Error", description: "Failed to update product", variant: "destructive" })
+      });
     } else {
       // Create
-      const newProduct = {
-        id: Math.max(...products.map(p => p.id), 0) + 1,
-        ...productData,
-        new: true
-      };
-      setProducts([...products, newProduct]);
-      toast({ title: "Product Created", description: `${productData.name} has been added.` });
+      createProduct.mutate(productData, {
+        onSuccess: () => {
+          toast({ title: "Product Created", description: `${productData.name} has been added.` });
+          setIsDialogOpen(false);
+          setEditingProduct(null);
+          setPreviewImage(null);
+        },
+        onError: () => toast({ title: "Error", description: "Failed to create product", variant: "destructive" })
+      });
     }
-    
-    setIsDialogOpen(false);
-    setEditingProduct(null);
-    setPreviewImage(null);
   };
 
   const handleDelete = (id: number) => {
-    if (confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter(p => p.id !== id));
-      toast({ title: "Product Deleted", variant: "destructive" });
+    if (confirm("Are you sure you want to deactivate this product?")) {
+      deleteProduct.mutate(id, {
+        onSuccess: () => toast({ title: "Product Deactivated", description: "Product has been hidden from store." }),
+        onError: () => toast({ title: "Error", description: "Failed to deactivate product", variant: "destructive" })
+      });
     }
   };
 
   const openEdit = (product: Product) => {
     setEditingProduct(product);
-    setPreviewImage(product.image);
+    setPreviewImage(product.imageUrl);
     setIsDialogOpen(true);
   };
 
@@ -146,39 +159,47 @@ export function ProductsManager() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProducts.map((product) => (
-              <TableRow key={product.id}>
-                <TableCell>
-                  <div className="h-12 w-12 rounded-md bg-secondary/30 overflow-hidden">
-                    <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
-                  </div>
-                </TableCell>
-                <TableCell className="font-medium">{product.name}</TableCell>
-                <TableCell>{product.category}</TableCell>
-                <TableCell>{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.price)}</TableCell>
-                <TableCell>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${product.stock > 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {product.stock}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => openEdit(product)}>
-                      <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(product.id)}>
-                      <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
-                    </Button>
-                  </div>
-                </TableCell>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">Loading products...</TableCell>
               </TableRow>
-            ))}
-            {filteredProducts.length === 0 && (
+            ) : filteredProducts.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
                   No products found.
                 </TableCell>
               </TableRow>
+            ) : (
+              filteredProducts.map((product) => (
+                <TableRow key={product.id} className={!product.isActive ? "opacity-50 bg-muted/20" : ""}>
+                  <TableCell>
+                    <div className="h-12 w-12 rounded-md bg-secondary/30 overflow-hidden">
+                      <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {product.name}
+                    {!product.isActive && <span className="ml-2 text-[10px] bg-red-100 text-red-600 px-1 rounded">Inactive</span>}
+                  </TableCell>
+                  <TableCell>{product.category}</TableCell>
+                  <TableCell>{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(product.price))}</TableCell>
+                  <TableCell>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${product.stock > 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {product.stock}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(product)}>
+                        <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(product.id)}>
+                        <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
             )}
           </TableBody>
         </Table>
@@ -274,7 +295,7 @@ export function ProductsManager() {
                   <Input 
                     id="image_url" 
                     name="image_url" 
-                    defaultValue={editingProduct?.image.startsWith('http') ? editingProduct.image : ''} 
+                    defaultValue={editingProduct?.imageUrl?.startsWith('http') ? editingProduct.imageUrl : ''} 
                     placeholder="https://..." 
                   />
                 </div>
@@ -282,12 +303,14 @@ export function ProductsManager() {
 
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" name="description" defaultValue={editingProduct?.description} rows={3} />
+                <Textarea id="description" name="description" defaultValue={editingProduct?.description || ''} rows={3} />
               </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-              <Button type="submit">{editingProduct ? "Save Changes" : "Create Product"}</Button>
+              <Button type="submit" disabled={createProduct.isPending || updateProduct.isPending}>
+                {createProduct.isPending || updateProduct.isPending ? "Saving..." : (editingProduct ? "Save Changes" : "Create Product")}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
