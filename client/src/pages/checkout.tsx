@@ -9,14 +9,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { CheckCircle2 } from "lucide-react";
+import { useCreateOrder } from "@/lib/api";
 
 const checkoutSchema = z.object({
   fullName: z.string().min(2, "Name is required"),
-  email: z.string().email("Invalid email"),
+  email: z.string().email("Invalid email").optional().or(z.literal("")),
   phone: z.string().min(10, "Valid phone number required"),
   address: z.string().min(5, "Address is required"),
   paymentMethod: z.enum(["cod", "banking"]),
+  customerNote: z.string().optional(),
 });
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
@@ -25,31 +26,53 @@ export default function Checkout() {
   const { items, total, clearCart } = useCart();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const createOrder = useCreateOrder();
   
   const form = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       paymentMethod: "cod",
+      customerNote: ""
     }
   });
 
   const onSubmit = (data: CheckoutForm) => {
-    // Save order details to local storage to display on success page (Mock)
-    localStorage.setItem('kasemi_last_order', JSON.stringify({
-      items: items,
-      total: total,
-      customer: data
-    }));
-    
-    // Simulate delay
-    setTimeout(() => {
-      clearCart();
-      toast({
-        title: "Order Placed Successfully!",
-        description: "Thank you for shopping with Kasemi.",
-      });
-      setLocation("/success");
-    }, 1500);
+    createOrder.mutate({
+      customerName: data.fullName,
+      email: data.email || null,
+      phone: data.phone,
+      address: data.address,
+      paymentMethod: data.paymentMethod === "cod" ? "COD" : "Bank Transfer",
+      customerNote: data.customerNote || null,
+      items: items.map(item => ({
+        productId: item.id,
+        quantity: item.quantity,
+        unitPrice: item.price
+      }))
+    }, {
+      onSuccess: (order) => {
+        // Save order public code/details to local storage to display on success page
+        localStorage.setItem('kasemi_last_order', JSON.stringify({
+          ...order,
+          items: items,
+          total: total
+        }));
+        
+        clearCart();
+        toast({
+          title: "Order Placed Successfully!",
+          description: `Your order ${order.publicOrderCode} has been confirmed.`,
+        });
+        setLocation("/success");
+      },
+      onError: (error) => {
+        toast({
+          title: "Order Failed",
+          description: error.message || "Failed to place order. Please try again.",
+          variant: "destructive"
+        });
+      }
+    });
   };
 
   if (items.length === 0) {
@@ -78,7 +101,7 @@ export default function Checkout() {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
+                      <Label htmlFor="email">Email (Optional)</Label>
                       <Input id="email" {...form.register("email")} placeholder="email@example.com" />
                       {form.formState.errors.email && <p className="text-destructive text-xs">{form.formState.errors.email.message}</p>}
                     </div>
@@ -93,6 +116,11 @@ export default function Checkout() {
                     <Label htmlFor="address">Shipping Address</Label>
                     <Input id="address" {...form.register("address")} placeholder="123 Street, District 1, HCMC" />
                     {form.formState.errors.address && <p className="text-destructive text-xs">{form.formState.errors.address.message}</p>}
+                  </div>
+
+                   <div className="space-y-2">
+                    <Label htmlFor="customerNote">Note (Optional)</Label>
+                    <Input id="customerNote" {...form.register("customerNote")} placeholder="Any special instructions..." />
                   </div>
                 </div>
               </div>
@@ -118,8 +146,8 @@ export default function Checkout() {
                 </RadioGroup>
               </div>
 
-              <Button type="submit" size="lg" className="w-full rounded-full mt-8 h-12 text-base" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Processing..." : `Place Order - ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(total)}`}
+              <Button type="submit" size="lg" className="w-full rounded-full mt-8 h-12 text-base" disabled={createOrder.isPending}>
+                {createOrder.isPending ? "Processing..." : `Place Order - ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(total)}`}
               </Button>
             </form>
           </div>

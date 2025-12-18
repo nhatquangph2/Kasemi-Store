@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { sql, eq, desc, ne, and, like } from "drizzle-orm";
+import { sql, eq, desc, ne, and, like, ilike, or, gte, lte } from "drizzle-orm";
 import { products, contactSettings, orders, orderItems, insertOrderSchema, insertProductSchema, insertContactSettingsSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -235,11 +235,28 @@ export async function registerRoutes(
       return res.status(503).json({ message: "Database not configured" });
     }
     try {
-      const { status, search } = req.query;
+      const { status, search, fromDate, toDate } = req.query;
       // Build conditions
       const conditions = [];
       if (status && typeof status === 'string' && status !== 'all') {
         conditions.push(eq(orders.status, status));
+      }
+
+      if (fromDate && typeof fromDate === 'string') {
+        conditions.push(gte(orders.createdAt, new Date(fromDate)));
+      }
+
+      if (toDate && typeof toDate === 'string') {
+        conditions.push(lte(orders.createdAt, new Date(toDate)));
+      }
+
+      if (search && typeof search === 'string') {
+        conditions.push(
+          or(
+            ilike(orders.publicOrderCode, `%${search}%`),
+            ilike(orders.customerName, `%${search}%`)
+          )
+        );
       }
       
       const allOrders = await db.select()

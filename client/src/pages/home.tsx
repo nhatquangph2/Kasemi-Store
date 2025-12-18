@@ -1,15 +1,17 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { products } from "@/lib/data";
+import { useProducts } from "@/lib/api";
 import { ProductCard } from "@/components/product-card";
 import { Link } from "wouter";
 import { ArrowRight, Leaf, Heart, Package, Star, Quote } from "lucide-react";
 import heroImg from "@assets/generated_images/minimalist_hero_banner_with_souvenirs.png";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
-  const featuredProducts = products.filter(p => p.new).slice(0, 4);
+  const { data: products, isLoading } = useProducts();
+  const featuredProducts = products?.filter(p => p.isActive).slice(0, 4) || [];
 
   const testimonials = [
     {
@@ -106,9 +108,21 @@ export default function Home() {
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {isLoading ? (
+            Array(4).fill(0).map((_, i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="h-[300px] w-full rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              </div>
+            ))
+          ) : (
+            featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          )}
         </div>
       </section>
 

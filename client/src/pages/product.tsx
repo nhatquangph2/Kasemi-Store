@@ -1,5 +1,5 @@
 import { Layout } from "@/components/layout";
-import { products } from "@/lib/data";
+import { useProduct, useProductSuggestions } from "@/lib/api";
 import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart-provider";
@@ -8,23 +8,41 @@ import { Minus, Plus, ShoppingBag } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ProductCard } from "@/components/product-card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProductPage() {
   const [match, params] = useRoute("/product/:id");
   const { addToCart } = useCart();
   const [qty, setQty] = useState(1);
 
+  const productId = params?.id ? parseInt(params.id) : 0;
+  const { data: product, isLoading, isError } = useProduct(productId);
+  const { data: suggestedProducts, isLoading: isLoadingSuggestions } = useProductSuggestions(productId);
+
   if (!match) return <NotFound />;
-
-  const product = products.find(p => p.id === parseInt(params.id));
-  if (!product) return <NotFound />;
-
-  // Suggest products: simple logic to show other products (random or same category)
-  // Filtering out current product and limiting to 4
-  const suggestedProducts = products
-    .filter(p => p.id !== product.id)
-    .sort(() => 0.5 - Math.random()) // Shuffle
-    .slice(0, 4);
+  if (isLoading) return (
+    <Layout>
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 mb-20">
+          <Skeleton className="rounded-3xl aspect-square w-full" />
+          <div className="flex flex-col justify-center space-y-8">
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-12 w-3/4" />
+              <Skeleton className="h-8 w-32" />
+            </div>
+            <Skeleton className="h-32 w-full" />
+            <div className="space-y-6 pt-6 border-t border-border">
+              <Skeleton className="h-10 w-40" />
+              <Skeleton className="h-14 w-full rounded-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+  
+  if (isError || !product) return <NotFound />;
 
   return (
     <Layout>
@@ -33,7 +51,7 @@ export default function ProductPage() {
           {/* Image */}
           <div className="bg-secondary/20 rounded-3xl overflow-hidden aspect-square">
              <img 
-               src={product.image} 
+               src={product.imageUrl} // Updated field name
                alt={product.name} 
                className="w-full h-full object-cover"
              />
@@ -45,7 +63,7 @@ export default function ProductPage() {
               <div className="text-sm text-primary font-medium uppercase tracking-widest">{product.category}</div>
               <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground">{product.name}</h1>
               <div className="text-2xl text-foreground/80 font-medium">
-                {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.price)}
+                {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(product.price))}
               </div>
             </div>
 
@@ -77,9 +95,17 @@ export default function ProductPage() {
                 <Button 
                   size="lg" 
                   className="flex-1 rounded-full text-base h-14"
-                  onClick={() => addToCart(product, qty)}
+                  onClick={() => addToCart({
+                    id: product.id,
+                    name: product.name,
+                    price: Number(product.price),
+                    image: product.imageUrl,
+                    category: product.category
+                  }, qty)}
+                  disabled={!product.isActive || product.stock <= 0}
                 >
-                  <ShoppingBag className="mr-2 h-5 w-5" /> Add to Cart
+                  <ShoppingBag className="mr-2 h-5 w-5" /> 
+                  {!product.isActive ? "Ngưng kinh doanh" : product.stock <= 0 ? "Hết hàng" : "Thêm vào giỏ"}
                 </Button>
               </div>
               
@@ -105,9 +131,21 @@ export default function ProductPage() {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {suggestedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {isLoadingSuggestions ? (
+               Array(4).fill(0).map((_, i) => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="h-[300px] w-full rounded-xl" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                </div>
+              ))
+            ) : (
+              suggestedProducts?.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))
+            )}
           </div>
         </div>
       </div>

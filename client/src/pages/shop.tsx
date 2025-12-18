@@ -1,15 +1,22 @@
 import { Layout } from "@/components/layout";
-import { products, categories } from "@/lib/data";
+import { useProducts } from "@/lib/api";
 import { ProductCard } from "@/components/product-card";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Should come from API or just hardcoded common ones
+const categories = ["All", "Home", "Stationery", "Accessories"];
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const { data: products, isLoading } = useProducts();
 
-  const filteredProducts = activeCategory === "All" 
-    ? products 
-    : products.filter(p => p.category === activeCategory);
+  const filteredProducts = products 
+    ? (activeCategory === "All" 
+        ? products.filter(p => p.isActive)
+        : products.filter(p => p.isActive && p.category === activeCategory))
+    : [];
 
   return (
     <Layout>
@@ -35,12 +42,24 @@ export default function Shop() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {isLoading ? (
+            Array(8).fill(0).map((_, i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="h-[300px] w-full rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              </div>
+            ))
+          ) : (
+            filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          )}
         </div>
         
-        {filteredProducts.length === 0 && (
+        {!isLoading && filteredProducts.length === 0 && (
           <div className="text-center py-20 text-muted-foreground">
             No products found in this category.
           </div>
