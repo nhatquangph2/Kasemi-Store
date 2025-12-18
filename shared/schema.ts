@@ -38,23 +38,40 @@ export const orderItems = pgTable("order_items", {
   unitPrice: numeric("unit_price").notNull(),
 });
 
-export const contactSettings = pgTable("contact_settings", {
+export const storeSettings = pgTable("store_settings", {
   id: serial("id").primaryKey(),
+  // Store Info
+  storeName: text("store_name").default("Kasemi Store"),
+
+  // Theme Engine Fields
+  bannerUrl: text("banner_url"),
+  bannerTitle: text("banner_title"),
+  bannerDescription: text("banner_description"),
+  announcementText: text("announcement_text"),
+  announcementActive: boolean("announcement_active").default(true),
+
+  // Contact Info
   zaloLink: text("zalo_link"),
   zaloPhone: text("zalo_phone"),
   telegramLink: text("telegram_link"),
+
+  // Bank Info
+  bankBin: text("bank_bin"),
+  bankAccount: text("bank_account"),
+  bankName: text("bank_name"),
+
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Zod schemas
 export const insertProductSchema = createInsertSchema(products).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertContactSettingsSchema = createInsertSchema(contactSettings).omit({ id: true, updatedAt: true });
+export const insertStoreSettingsSchema = createInsertSchema(storeSettings).omit({ id: true, updatedAt: true });
 
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;
-export type ContactSettings = typeof contactSettings.$inferSelect;
-export type InsertContactSettings = z.infer<typeof insertContactSettingsSchema>;
+export type StoreSettings = typeof storeSettings.$inferSelect;
+export type InsertStoreSettings = z.infer<typeof insertStoreSettingsSchema>;
