@@ -14,6 +14,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/shop", label: "Shop" },
+    { href: "/about", label: "About" }, // Added About
     { href: "/contact", label: "Contact" },
   ];
 
@@ -49,6 +50,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       </a>
                     </Link>
                   ))}
+                  <div className="border-t pt-6 mt-2">
+                    <Link href="/policy">
+                       <a className="text-sm font-medium text-muted-foreground block py-2" onClick={() => setIsMobileMenuOpen(false)}>
+                         Chính sách Giao hàng & Đổi trả
+                       </a>
+                    </Link>
+                  </div>
                 </nav>
               </SheetContent>
             </Sheet>
@@ -124,7 +132,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <h4 className="font-bold mb-4 text-sm uppercase tracking-wider">Help</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><Link href="/contact"><a className="hover:text-primary transition-colors">Contact Us</a></Link></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Shipping & Returns</a></li>
+                <li><Link href="/policy"><a className="hover:text-primary transition-colors">Shipping & Returns</a></Link></li>
                 <li><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
               </ul>
             </div>

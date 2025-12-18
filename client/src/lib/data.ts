@@ -89,6 +89,7 @@ export interface Order {
   paymentMethod: 'COD' | 'Bank Transfer';
   status: OrderStatus;
   date: string;
+  adminNote?: string; // New field for internal admin notes
 }
 
 export const mockOrders: Order[] = [
@@ -105,7 +106,8 @@ export const mockOrders: Order[] = [
     totalAmount: 445000,
     paymentMethod: "COD",
     status: "Mới",
-    date: "2023-10-25"
+    date: "2023-10-25",
+    adminNote: ""
   },
   {
     id: "ORD-002",
@@ -119,7 +121,8 @@ export const mockOrders: Order[] = [
     totalAmount: 250000,
     paymentMethod: "Bank Transfer",
     status: "Đang giao",
-    date: "2023-10-24"
+    date: "2023-10-24",
+    adminNote: "GHTK Code: 12345678"
   },
   {
     id: "ORD-003",
@@ -133,6 +136,18 @@ export const mockOrders: Order[] = [
     totalAmount: 360000,
     paymentMethod: "COD",
     status: "Hoàn tất",
-    date: "2023-10-20"
+    date: "2023-10-20",
+    adminNote: ""
   }
 ];
+
+export interface ShopSettings {
+  zaloLink: string;
+  telegramLink: string;
+}
+
+// Initial mock settings
+export const initialShopSettings: ShopSettings = {
+  zaloLink: "https://zalo.me/0901234567",
+  telegramLink: "https://t.me/kasemistore"
+};

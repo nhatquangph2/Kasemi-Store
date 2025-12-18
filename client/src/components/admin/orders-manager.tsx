@@ -4,24 +4,38 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Search, Filter } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Eye, Search, Filter, Save } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function OrdersManager() {
   const [orders, setOrders] = useState<Order[]>(mockOrders);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | "All">("All");
+  const [adminNote, setAdminNote] = useState("");
   const { toast } = useToast();
 
-  const filteredOrders = orders.filter(o => 
-    o.id.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    o.customerName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredOrders = orders.filter(o => {
+    const matchesSearch = 
+      o.id.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      o.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesStatus = statusFilter === "All" || o.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
 
   const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     toast({ title: "Order Status Updated", description: `Order ${orderId} is now ${newStatus}.` });
+  };
+
+  const handleSaveNote = (orderId: string) => {
+    setOrders(orders.map(o => o.id === orderId ? { ...o, adminNote: adminNote } : o));
+    toast({ title: "Note Saved", description: "Internal note added successfully." });
   };
 
   const getStatusColor = (status: OrderStatus) => {
@@ -35,6 +49,8 @@ export function OrdersManager() {
     }
   };
 
+  const countByStatus = (status: OrderStatus) => orders.filter(o => o.status === status).length;
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -44,15 +60,47 @@ export function OrdersManager() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 bg-card border border-border px-3 py-2 rounded-lg max-w-sm">
-        <Search className="h-4 w-4 text-muted-foreground" />
-        <input 
-          type="text" 
-          placeholder="Search orders..." 
-          className="bg-transparent border-none focus:outline-none text-sm w-full"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+      {/* Status Summary Bar */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {(['Mới', 'Đã xác nhận', 'Đang giao', 'Hoàn tất', 'Hủy'] as OrderStatus[]).map((status) => (
+          <Card key={status} className="border-border/50 bg-secondary/10 hover:bg-secondary/20 transition-colors">
+            <CardContent className="p-3 text-center">
+               <div className="text-2xl font-bold text-primary">{countByStatus(status)}</div>
+               <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{status}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex items-center gap-2 bg-card border border-border px-3 py-2 rounded-lg flex-1">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input 
+            type="text" 
+            placeholder="Search by ID or customer name..." 
+            className="bg-transparent border-none focus:outline-none text-sm w-full"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        
+        <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val as OrderStatus | "All")}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+             <div className="flex items-center gap-2">
+               <Filter className="h-4 w-4 text-muted-foreground" />
+               <SelectValue placeholder="Filter Status" />
+             </div>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="All">All Statuses</SelectItem>
+            <SelectItem value="Mới">Mới</SelectItem>
+            <SelectItem value="Đã xác nhận">Đã xác nhận</SelectItem>
+            <SelectItem value="Đang giao">Đang giao</SelectItem>
+            <SelectItem value="Hoàn tất">Hoàn tất</SelectItem>
+            <SelectItem value="Hủy">Hủy</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="border border-border rounded-xl overflow-hidden bg-card">
@@ -97,9 +145,11 @@ export function OrdersManager() {
                   </Select>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Dialog>
+                  <Dialog onOpenChange={(open) => {
+                    if (open) setAdminNote(order.adminNote || "");
+                  }}>
                     <DialogTrigger asChild>
-                      <Button variant="ghost" size="icon" onClick={() => setSelectedOrder(order)}>
+                      <Button variant="ghost" size="icon">
                         <Eye className="h-4 w-4 text-muted-foreground hover:text-primary" />
                       </Button>
                     </DialogTrigger>
@@ -149,12 +199,38 @@ export function OrdersManager() {
                              <span className="font-bold text-lg text-primary">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.totalAmount)}</span>
                            </div>
                          </div>
+
+                         {/* Admin Internal Note Section */}
+                         <div className="col-span-2 mt-4 bg-yellow-50/50 border border-yellow-100 p-4 rounded-xl">
+                            <h4 className="font-semibold text-sm mb-2 text-yellow-800 flex items-center gap-2">
+                              Internal Admin Note
+                              <span className="text-[10px] font-normal bg-yellow-100 px-2 py-0.5 rounded text-yellow-700">Not visible to customer</span>
+                            </h4>
+                            <div className="flex gap-2">
+                              <Textarea 
+                                value={adminNote}
+                                onChange={(e) => setAdminNote(e.target.value)}
+                                placeholder="Add internal notes (e.g., Called customer, Shipping code...)"
+                                className="bg-white/80 min-h-[60px] text-sm"
+                              />
+                              <Button size="icon" className="shrink-0" onClick={() => handleSaveNote(order.id)}>
+                                <Save className="h-4 w-4" />
+                              </Button>
+                            </div>
+                         </div>
                       </div>
                     </DialogContent>
                   </Dialog>
                 </TableCell>
               </TableRow>
             ))}
+            {filteredOrders.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+                  No orders found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

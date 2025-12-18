@@ -6,7 +6,8 @@ import {
   Settings, 
   LogOut,
   Menu,
-  X
+  X,
+  MessageCircle
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
-  activeTab: 'products' | 'orders';
-  onTabChange: (tab: 'products' | 'orders') => void;
+  activeTab: 'products' | 'orders' | 'settings';
+  onTabChange: (tab: 'products' | 'orders' | 'settings') => void;
 }
 
 export function AdminLayout({ children, activeTab, onTabChange }: AdminLayoutProps) {
@@ -54,6 +55,17 @@ export function AdminLayout({ children, activeTab, onTabChange }: AdminLayoutPro
         >
           <ShoppingCart className="mr-3 h-5 w-5" />
           Orders
+        </Button>
+        <Button
+          variant={activeTab === 'settings' ? "secondary" : "ghost"}
+          className="w-full justify-start text-base font-medium h-12"
+          onClick={() => {
+            onTabChange('settings');
+            setIsSidebarOpen(false);
+          }}
+        >
+          <MessageCircle className="mr-3 h-5 w-5" />
+          Contact Settings
         </Button>
       </nav>
 

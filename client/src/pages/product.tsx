@@ -6,6 +6,7 @@ import { useCart } from "@/components/cart-provider";
 import { useState } from "react";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import NotFound from "@/pages/not-found";
+import { ContactButtons } from "@/components/contact-buttons";
 
 export default function ProductPage() {
   const [match, params] = useRoute("/product/:id");
@@ -72,6 +73,11 @@ export default function ProductPage() {
                 >
                   <ShoppingBag className="mr-2 h-5 w-5" /> Add to Cart
                 </Button>
+              </div>
+              
+              <div className="pt-4">
+                <p className="text-sm font-medium mb-3 text-muted-foreground">Need advice? Chat with us directly:</p>
+                <ContactButtons />
               </div>
             </div>
             
