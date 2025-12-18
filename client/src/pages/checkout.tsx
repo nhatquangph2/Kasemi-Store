@@ -34,8 +34,12 @@ export default function Checkout() {
   });
 
   const onSubmit = (data: CheckoutForm) => {
-    // Mock order submission
-    console.log(data, items);
+    // Save order details to local storage to display on success page (Mock)
+    localStorage.setItem('kasemi_last_order', JSON.stringify({
+      items: items,
+      total: total,
+      customer: data
+    }));
     
     // Simulate delay
     setTimeout(() => {
