@@ -45,22 +45,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SheetContent side="left" className="w-[300px]">
                 <nav className="flex flex-col gap-6 mt-10">
                   {navLinks.map((link) => (
-                    <Link key={link.href} href={link.href}>
-                      <a 
-                        className={`text-lg font-medium transition-colors hover:text-primary ${
-                          location === link.href ? "text-primary" : "text-foreground"
-                        }`}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
+                    <Link 
+                      key={link.href} 
+                      href={link.href}
+                      className={`text-lg font-medium transition-colors hover:text-primary ${
+                        location === link.href ? "text-primary" : "text-foreground"
+                      }`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
                         {link.label}
-                      </a>
                     </Link>
                   ))}
                   <div className="border-t pt-6 mt-2">
-                    <Link href="/policy">
-                       <a className="text-sm font-medium text-muted-foreground block py-2" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Link href="/policy" className="text-sm font-medium text-muted-foreground block py-2" onClick={() => setIsMobileMenuOpen(false)}>
                          Chính sách Giao hàng & Đổi trả
-                       </a>
                     </Link>
                   </div>
                 </nav>
@@ -69,23 +67,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Logo */}
-          <Link href="/">
-            <a className="font-heading text-2xl font-bold tracking-tight text-primary">
+          <Link href="/" className="font-heading text-2xl font-bold tracking-tight text-primary">
               Kasemi<span className="text-foreground">.</span>
-            </a>
           </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                <a 
-                  className={`text-sm font-medium tracking-wide transition-colors hover:text-primary ${
-                    location === link.href ? "text-primary" : "text-foreground/80"
-                  }`}
-                >
+              <Link 
+                key={link.href} 
+                href={link.href}
+                className={`text-sm font-medium tracking-wide transition-colors hover:text-primary ${
+                  location === link.href ? "text-primary" : "text-foreground/80"
+                }`}
+              >
                   {link.label.toUpperCase()}
-                </a>
               </Link>
             ))}
           </nav>
@@ -134,9 +130,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-4">
-              <Link href="/">
-                <a className="font-heading text-2xl font-bold text-primary block mb-2">Kasemi.</a>
-              </Link>
+              <Link href="/" className="font-heading text-2xl font-bold text-primary block mb-2">Kasemi.</Link>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
                 Kasemi Store - Nơi lưu giữ những khoảnh khắc đẹp qua từng món quà nhỏ. Tối giản, tinh tế và đầy ý nghĩa.
               </p>
@@ -160,20 +154,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div>
               <h4 className="font-bold mb-4 text-sm uppercase tracking-wider text-foreground">Sản Phẩm</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/shop"><a className="hover:text-primary transition-colors">Tất cả sản phẩm</a></Link></li>
-                <li><Link href="/shop"><a className="hover:text-primary transition-colors">Hàng mới về</a></Link></li>
-                <li><Link href="/shop"><a className="hover:text-primary transition-colors">Bán chạy nhất</a></Link></li>
-                <li><Link href="/shop"><a className="hover:text-primary transition-colors">Bộ quà tặng</a></Link></li>
+                <li><Link href="/shop" className="hover:text-primary transition-colors">Tất cả sản phẩm</Link></li>
+                <li><Link href="/shop" className="hover:text-primary transition-colors">Hàng mới về</Link></li>
+                <li><Link href="/shop" className="hover:text-primary transition-colors">Bán chạy nhất</Link></li>
+                <li><Link href="/shop" className="hover:text-primary transition-colors">Bộ quà tặng</Link></li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-bold mb-4 text-sm uppercase tracking-wider text-foreground">Hỗ Trợ</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/contact"><a className="hover:text-primary transition-colors">Liên hệ</a></Link></li>
-                <li><Link href="/policy"><a className="hover:text-primary transition-colors">Chính sách Giao hàng</a></Link></li>
-                <li><Link href="/policy"><a className="hover:text-primary transition-colors">Chính sách Đổi trả</a></Link></li>
-                <li><Link href="/about"><a className="hover:text-primary transition-colors">Về Kasemi</a></Link></li>
+                <li><Link href="/contact" className="hover:text-primary transition-colors">Liên hệ</Link></li>
+                <li><Link href="/policy" className="hover:text-primary transition-colors">Chính sách Giao hàng</Link></li>
+                <li><Link href="/policy" className="hover:text-primary transition-colors">Chính sách Đổi trả</Link></li>
+                <li><Link href="/about" className="hover:text-primary transition-colors">Về Kasemi</Link></li>
               </ul>
             </div>
 

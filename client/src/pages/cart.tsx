@@ -13,9 +13,11 @@ export default function Cart() {
         <div className="container mx-auto px-4 py-24 text-center">
           <h1 className="font-heading text-3xl font-bold mb-4">Your cart is empty</h1>
           <p className="text-muted-foreground mb-8">Looks like you haven't added anything yet.</p>
-          <Link href="/shop">
-            <Button size="lg" className="rounded-full">Start Shopping</Button>
-          </Link>
+          <Button size="lg" className="rounded-full" asChild>
+            <Link href="/shop">
+              Start Shopping
+            </Link>
+          </Button>
         </div>
       </Layout>
     );
@@ -94,11 +96,11 @@ export default function Cart() {
                 </div>
               </div>
 
-              <Link href="/checkout">
-                <Button className="w-full rounded-full h-12 text-base group">
-                  Proceed to Checkout <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
+              <Button className="w-full rounded-full h-12 text-base group" asChild>
+                <Link href="/checkout">
+                  <span className="flex items-center justify-center w-full">Proceed to Checkout <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

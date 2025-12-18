@@ -55,11 +55,11 @@ export default function Home() {
             Discover our curated collection of minimalist souvenirs and gifts that bring joy to your everyday life.
           </p>
           <div className="pt-4">
-            <Link href="/shop">
-              <Button size="lg" className="bg-white text-foreground hover:bg-white/90 rounded-full px-8 text-base">
+            <Button size="lg" className="bg-white text-foreground hover:bg-white/90 rounded-full px-8 text-base" asChild>
+              <Link href="/shop">
                 Shop Collection
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -100,10 +100,8 @@ export default function Home() {
             <h2 className="font-heading text-3xl md:text-4xl font-bold mb-2">New Arrivals</h2>
             <p className="text-muted-foreground">Fresh finds just for you.</p>
           </div>
-          <Link href="/shop">
-            <a className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/shop" className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
               View All <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
           </Link>
         </div>
         

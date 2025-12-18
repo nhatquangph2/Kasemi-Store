@@ -17,14 +17,12 @@ export function ProductCard({ product }: { product: Product }) {
       className="group"
     >
       <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary/30 mb-4">
-        <Link href={`/product/${product.id}`}>
-          <a className="block w-full h-full">
+        <Link href={`/product/${product.id}`} className="block w-full h-full">
             <img 
               src={product.imageUrl} 
               alt={product.name}
               className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
             />
-          </a>
         </Link>
         {/* Assuming 'new' logic might be based on creation date or a flag not yet in schema, omitting for now or assuming false */}
         {/* If needed, we can add 'isNew' to schema later. For now, let's skip or use a date check */}
@@ -47,10 +45,8 @@ export function ProductCard({ product }: { product: Product }) {
       
       <div className="space-y-1">
         <div className="text-xs text-muted-foreground uppercase tracking-wide">{product.category}</div>
-        <Link href={`/product/${product.id}`}>
-          <a className="font-heading font-semibold text-lg leading-tight block hover:text-primary transition-colors">
+        <Link href={`/product/${product.id}`} className="font-heading font-semibold text-lg leading-tight block hover:text-primary transition-colors">
             {product.name}
-          </a>
         </Link>
         <div className="text-sm font-medium text-foreground/80">
           {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(product.price))}

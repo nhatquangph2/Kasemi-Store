@@ -26,10 +26,8 @@ export function AdminLayout({ children, activeTab, onTabChange }: AdminLayoutPro
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       <div className="p-6 border-b border-border/50">
-        <Link href="/">
-          <a className="font-heading text-2xl font-bold tracking-tight text-primary flex items-center gap-2">
+        <Link href="/" className="font-heading text-2xl font-bold tracking-tight text-primary flex items-center gap-2">
             Kasemi<span className="text-foreground text-sm font-sans font-normal bg-secondary/50 px-2 py-1 rounded-full">Admin</span>
-          </a>
         </Link>
       </div>
       
